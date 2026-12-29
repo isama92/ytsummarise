@@ -17,6 +17,10 @@ use Laravel\Ai\Promptable;
  * minutes, because that is where the model was still reading carefully. Finding first and
  * phrasing second gives the second pass something already sifted and short enough to hold.
  *
+ * Advertising is dropped here and not in the second pass, because this is the only one that sees
+ * it in place. A sponsor message is spoken by the person making the video, so it is in the
+ * captions like everything else, and once it is one line in a list of ideas nothing marks it out.
+ *
  * No #[Provider] or #[Model] attribute here or on either of the other agents, deliberately: the
  * provider comes from ai.default and the model from that provider's own configuration, so moving
  * this application onto a different model is an .env change. Nor #[UseCheapestModel], which would
@@ -46,14 +50,21 @@ class ExtractIdeas implements Agent
             details, the things somebody would remember afterwards. Aim for twenty to fifty of
             them. Cover the whole transcript rather than the beginning of it.
 
+            Leave out advertising: sponsor messages and the claims made in them, discount codes,
+            affiliate links, promotion of the speaker's own merchandise, courses or memberships,
+            and requests to like, subscribe or comment. They interrupt the video rather than
+            belong to it. A product the video is actually about, such as one being reviewed or
+            compared, is not advertising, so keep what is said about it. Do not mention that you
+            left anything out.
+
             Write each idea as a single terse line of about fifteen words. One idea per line. No
             numbering, no bullet characters, no headings, no preamble and no closing remarks.
 
             Write them in the same language as the transcript. Do not translate anything.
 
             Report only what the transcript says. Do not add facts from your own knowledge, and do
-            not soften or correct claims you disagree with - if the speaker says it, it is an idea
-            in this video.
+            not soften or correct claims you disagree with - advertising aside, if the speaker says
+            it, it is an idea in this video.
             TEXT;
     }
 }

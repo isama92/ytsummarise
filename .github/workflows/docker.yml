@@ -96,6 +96,9 @@ jobs:
           context: .
           file: Dockerfile
           target: prod
+          # A value no earlier run used, so yt-dlp is installed afresh rather than taken from
+          # the cache below. See the note above it in the Dockerfile.
+          build-args: YT_DLP_REFRESH=${{ github.run_id }}
           platforms: linux/amd64
           push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}

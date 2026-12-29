@@ -163,11 +163,16 @@ RUN apk add --no-cache libcap \
 # runtime chosen to save 570MB, and still comfortably ahead. The standalone musllinux build is
 # a third of the size, but it wants a pinned version and a checksum, and a pin is the thing
 # most likely to go stale here. That matters more than the megabytes: yt-dlp breaks whenever
-# YouTube changes its player, so the version wants to move on every rebuild, which is exactly
-# what an unpinned apk package does and a vendored binary does not.
+# YouTube changes its player, so the version wants to move on every rebuild, which an unpinned
+# apk package can do and a vendored binary cannot.
+#
+# Unpinned is only half of it: Docker caches this layer by its text, so without the argument
+# below a rebuild reuses whatever version it installed last time. The docker workflow passes a
+# new value on every run. For a build by hand, pass --build-arg YT_DLP_REFRESH="$(date +%s)".
 #
 # Run once at build so a package that installed but cannot start - a broken python, a bad
 # release - fails here rather than as an "unavailable" transcript weeks later.
+ARG YT_DLP_REFRESH=
 RUN apk add --no-cache yt-dlp \
     && yt-dlp --version
 
