@@ -2,6 +2,32 @@
 
 A simple app where you paste a YouTube video and it will give you a summary.
 
+## Local development
+
+[Flock](https://flockphp.com) serves the site at <https://ytsummarise.test> and runs what it
+depends on: PostgreSQL 18 on 5432 and Valkey, its Redis, on 6379. `flock sites` and
+`flock services` show whether both are there. `.env.example` already points at them.
+
+```sh
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+createdb -h 127.0.0.1 -U postgres ytsummarise
+php artisan migrate
+npm run build
+```
+
+Set the `AUTHENTIK_*` values to sign in, or `AUTH_ENABLED=false` to skip signing in. With
+Authentik, `https://ytsummarise.test/auth/callback` has to be an allowed redirect URI.
+
+Flock starts neither Vite nor a queue worker. `composer dev` runs both; its `server` tab is
+`artisan serve`, which Flock makes redundant.
+
+Valkey is shared by every site on the machine. The keys are kept apart by prefixes built from
+`APP_NAME`, so do not reuse another site's name, and never run `FLUSHALL` or `FLUSHDB`.
+`php artisan cache:clear` counts: it flushes the whole of Redis database 1.
+
 ## Summarising
 
 Three steps, and only the last two involve a model.
@@ -33,8 +59,9 @@ stops finding caption tracks and every summary fails as "unavailable". The image
 whatever Alpine has each time it is rebuilt.
 
 Then point the application at a model. Any provider in `config/ai.php` that generates text
-will do; `cohere`, `jina` and `voyageai` do embeddings and reranking and `eleven` does
-audio, so naming one of those fails at the first prompt rather than at startup.
+will do, though `bedrock` needs `composer require aws/aws-sdk-php` first. `cohere`, `jina`
+and `voyageai` do embeddings and reranking and `eleven` does audio, so naming one of those
+fails at the first prompt rather than at startup.
 
 ```ini
 AI_PROVIDER=openai-compatible
@@ -77,12 +104,8 @@ has. On its own:
 php artisan horizon
 ```
 
-Queues live in Redis, so there has to be one of those too. Locally that is a throwaway
-container next to the Postgres one; both are documented at the top of `compose.yml`.
-
-```sh
-docker run --rm -d --name ytsummarise-redis -p 127.0.0.1:6379:6379 redis:8-alpine
-```
+Queues live in Redis, so there has to be one of those too. Locally that is Flock's Valkey;
+see [Local development](#local-development).
 
 Redis is not only the queue — the cache and the sessions are on it as well, so without it
 the application fails on the first request rather than just failing to summarise.
@@ -197,7 +220,7 @@ Redis is reachable as `redis`.
 | Value | Why |
 | --- | --- |
 | `APP_KEY` | Empty in `.env.example`, and nothing fills it in for you. See below. |
-| `APP_URL` | Sessions and every generated link. `AUTHENTIK_REDIRECT_URI` interpolates from it, so leaving it at `localhost` breaks signing in too. |
+| `APP_URL` | Sessions and every generated link. `AUTHENTIK_REDIRECT_URI` interpolates from it, so leaving it at the local address breaks signing in too. |
 | `DB_*` | `DB_HOST` is the Postgres container's service name on the shared `database` network. |
 | `AUTHENTIK_*` | Unless `AUTH_ENABLED=false`. |
 | `AI_PROVIDER`, `OPENAI_COMPATIBLE_*` | The provider, url and model from [Setting it up](#setting-it-up). |

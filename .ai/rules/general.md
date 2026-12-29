@@ -34,7 +34,7 @@ Verifying first is not optional: reviews assert things that are stale, or true o
 ## Ask before starting or stopping the dev server
 The dev server belongs to whoever is at the keyboard. Do not run `composer run dev`, `php artisan serve`, `npm run dev` or a queue worker, and do not kill one that is already running: say what you need and ask them to start or stop it. The same goes for a spare-port server started "just for a check" - it is still a process left behind in somebody else's session.
 
-If a browser check is wanted and nothing is listening, say so and wait. `ss -ltnp | grep -E ":(8000|5173)"` is the cheap way to find out.
+Flock serves the site at https://ytsummarise.test without any of those, so a browser check against built assets (`npm run build`) needs nobody to start anything. Live reload needs Vite and a real summary needs Horizon: if one is wanted and not running, say so and wait. `ss -ltnp | grep 5173` and `php artisan horizon:status` are the cheap ways to find out.
 
 Practical trap when a process does need finding: `pkill -f "artisan serve --port=8123"` kills the shell running it, because that shell's own command line contains the pattern. Exit code 144 with no output is what that looks like. Use `pgrep -af "port=812[3]"` to look, and ask the user to stop it.
 

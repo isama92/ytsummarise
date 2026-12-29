@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
+use App\Services\Ai\Agents\CheckStructuredOutput;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Laravel\Ai\AnonymousAgent;
-use Laravel\Ai\StructuredAnonymousAgent;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 /**
@@ -47,7 +47,7 @@ function fakeWorkingProvider(): void
     fakeModelList();
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn (): array => ['ok' => true]);
+    CheckStructuredOutput::fake(fn (): array => ['ok' => true]);
 }
 
 test('a working provider passes every check', function (): void {
@@ -73,7 +73,7 @@ test('the models the endpoint offers are named', function (): void {
     fakeModelList(['gemma4:e4b', 'nomic-embed-text:latest']);
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn (): array => ['ok' => true]);
+    CheckStructuredOutput::fake(fn (): array => ['ok' => true]);
 
     expect(commandOutput())
         ->toContain('gemma4:e4b')
@@ -87,7 +87,7 @@ test('a long list of models is truncated rather than printed whole', function ()
     fakeModelList([...array_map(fn (int $n): string => 'model-'.$n, range(1, 20)), 'test-model']);
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn (): array => ['ok' => true]);
+    CheckStructuredOutput::fake(fn (): array => ['ok' => true]);
 
     expect(commandOutput())
         ->toContain('model-15')
@@ -140,7 +140,7 @@ test('an endpoint that refuses the model list fails the check', function (): voi
 });
 
 test('an endpoint that cannot be reached at all fails the check', function (): void {
-    Http::fake(['ai.test/api/models' => fn () => throw new ConnectionException('Could not resolve host')]);
+    Http::fake(['ai.test/api/models' => fn (): never => throw new ConnectionException('Could not resolve host')]);
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('Could not reach the endpoint')
@@ -155,7 +155,7 @@ test('a model the endpoint does not list is a warning rather than a failure', fu
     fakeModelList(['some-other-model']);
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn (): array => ['ok' => true]);
+    CheckStructuredOutput::fake(fn (): array => ['ok' => true]);
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('It does not list [test-model]')
@@ -179,7 +179,7 @@ test('a driver with no model list is skipped rather than failed', function (): v
     config()->set('ai.default', 'anthropic');
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn (): array => ['ok' => true]);
+    CheckStructuredOutput::fake(fn (): array => ['ok' => true]);
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('this driver does not offer them')
@@ -189,7 +189,7 @@ test('a driver with no model list is skipped rather than failed', function (): v
 test('a model that will not answer fails the check', function (): void {
     fakeModelList();
 
-    AnonymousAgent::fake(fn () => throw new RuntimeException('402 Payment Required'));
+    AnonymousAgent::fake(fn (): never => throw new RuntimeException('402 Payment Required'));
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('The model would not answer: 402 Payment Required')
@@ -205,7 +205,7 @@ test('an endpoint that ignores the schema fails the check', function (): void {
     fakeModelList();
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn (): array => ['some prose instead' => true]);
+    CheckStructuredOutput::fake(fn (): array => ['some prose instead' => true]);
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('without the field the schema asked for')
@@ -216,7 +216,7 @@ test('an endpoint that refuses structured output altogether fails the check', fu
     fakeModelList();
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn () => throw new RuntimeException('response_format is not supported'));
+    CheckStructuredOutput::fake(fn (): never => throw new RuntimeException('response_format is not supported'));
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('Structured output did not work: response_format is not supported')

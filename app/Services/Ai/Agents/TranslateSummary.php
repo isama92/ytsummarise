@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services\Ai\Agents;
 
 use Illuminate\Contracts\JsonSchema\JsonSchema;
+use Laravel\Ai\Attributes\Strict;
 use Laravel\Ai\Contracts\Agent;
 use Laravel\Ai\Contracts\HasStructuredOutput;
 use Laravel\Ai\Promptable;
@@ -25,7 +26,10 @@ use Laravel\Ai\Promptable;
  *
  * See ExtractIdeas for why there is no provider or model attribute, and why the instructions live
  * in code rather than in lang/en.
+ *
+ * Strict, because without it the SDK tells the provider that the schema is only a suggestion.
  */
+#[Strict]
 class TranslateSummary implements Agent, HasStructuredOutput
 {
     use Promptable;

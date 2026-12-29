@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Services\Ai\Agents\CheckStructuredOutput;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Laravel\Ai\Responses\StructuredAgentResponse;
 use Throwable;
 
 use function Laravel\Ai\agent;
@@ -224,24 +223,12 @@ class CheckAiProviderCommand extends Command
     private function structured(): bool
     {
         try {
-            $response = agent(
-                instructions: 'Answer using the schema you were given.',
-                schema: fn (JsonSchema $schema): array => [
-                    'ok' => $schema->boolean()->description('Always true.')->required(),
-                ],
-            )->prompt('Set ok to true.');
+            $response = (new CheckStructuredOutput)->prompt('Set ok to true.');
         } catch (Throwable $exception) {
             $this->components->error('Structured output did not work: '.$exception->getMessage());
 
             return false;
         }
-
-        /*
-         * prompt() is typed as returning the base response, since most agents are not
-         * structured. The assert is what tells static analysis that passing a schema guarantees
-         * one that is - the same shape as the dto() assert in LookupVideo.
-         */
-        assert($response instanceof StructuredAgentResponse);
 
         $structured = $response->toArray();
 

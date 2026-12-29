@@ -1,4 +1,22 @@
 <laravel-boost-guidelines>
+=== .ai/flock rules ===
+
+## Flock
+
+- When Flock is running on this machine (`flock status`), it serves this app on a `.test` domain (`https://<folder>.test` by default). Use the `site_info` tool of Flock's MCP server, or `flock sites`, for the exact URL. Don't run `php artisan serve`.
+- Run `php`, `composer`, `node` and `npm` as usual: Flock's shims pick the versions this project uses.
+- When code uses a PHP extension (imagick, intl, ...), require it in composer.json: `composer require ext-<name>:*`, so every machine and server installing the project needs it too.
+- If other guidelines describe a different local development server, follow them only when Flock isn't the one serving this app.
+
+=== .ai/ytsummarise rules ===
+
+## Local development
+
+- Flock serves this app at https://ytsummarise.test and runs its PostgreSQL 18 (5432) and Valkey (6379, used as Redis). The setup steps are in the README under "Local development".
+- Flock starts neither Vite nor Horizon. `composer dev` runs both, and belongs to the user: ask before starting or stopping it.
+- Production runs PostgreSQL, so do not switch the app to another database. The tests use in-memory SQLite and need none of these services.
+- Valkey is shared with other sites on the machine. Never run `FLUSHALL` or `FLUSHDB`, and ask before `php artisan cache:clear`, which flushes all of Redis database 1.
+
 === foundation rules ===
 
 # Laravel Boost Guidelines
@@ -13,7 +31,7 @@ Before relying on a package's API, confirm its installed version:
 
 ## Skills Activation
 
-This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
+This project has domain-specific skills available in `**/skills/**`. You MUST activate the relevant skill whenever you work in that domain — don't wait until you're stuck.
 
 ## Conventions
 
@@ -156,6 +174,23 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 - Faker: Use methods such as `$this->faker->word()` or `fake()->randomDigit()`. Follow existing conventions whether to use `$this->faker` or `fake()`.
 - When creating tests, make use of `php artisan make:test [options] {name}` to create a feature test, and pass `--unit` to create a unit test. Most tests should be feature tests.
 
+=== laravel/v13 rules ===
+
+# Laravel 13
+
+- Use `search-docs` for version-specific Laravel documentation and code examples before changes that depend on Laravel APIs or behavior.
+- This project uses the streamlined Laravel 11+ structure: register middleware, exceptions, and routing in `bootstrap/app.php` and service providers in `bootstrap/providers.php`. There is no `app/Http/Kernel.php` or `app/Console/Kernel.php`, and commands in `app/Console/Commands/` auto-register.
+
+## Database
+
+- When modifying a column, the migration must include all of the attributes that were previously defined on the column. Otherwise, they will be dropped and lost.
+
+- Laravel allows limiting eagerly loaded records natively, without external packages: `$query->latest()->limit(10);`.
+
+### Models
+
+- Casts can and likely should be set in a `casts()` method on a model rather than the `$casts` property. Follow existing conventions from other models.
+
 === wayfinder/core rules ===
 
 # Laravel Wayfinder
@@ -195,10 +230,8 @@ Use Wayfinder to generate TypeScript functions for Laravel routes. Import from `
 ## SaloonPHP
 
 - PHP library for building API integrations and SDKs.
-- Documentation: https://docs.saloon.dev
-- Check `composer.json` for version (v2, v3 or v4). Use `web-search` tool for latest docs before implementing.
-- If the project uses v3, inform the user that v3 is affected by three published security issues and prefer upgrading to v4 before adding new Saloon work, unless the user explicitly needs a v3-compatible change.
-- Always use Artisan commands to generate SaloonPHP classes: `php artisan saloon:connector`, `php artisan saloon:request`, `php artisan saloon:response`, `php artisan php artisan saloon:plugin`, `php artisan saloon:auth`.- Documentation: `https://docs.saloon.dev`
-- IMPORTANT: Activate saloon-development skill when working with SaloonPHP-related tasks.
+- Documentation: `https://docs.saloon.dev`
+- Use `web-search` tool for latest docs before implementing.
+- Always use Artisan commands to generate SaloonPHP classes: `php artisan saloon:connector`, `php artisan saloon:request`, `php artisan saloon:response`, `php artisan saloon:plugin`, `php artisan saloon:auth`.
 
 </laravel-boost-guidelines>

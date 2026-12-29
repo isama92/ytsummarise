@@ -593,7 +593,7 @@ test('the queue cannot reserve a step again while it is still running', function
  */
 test('the job budget covers every step it runs, added up', function (): void {
     $worstCase = (2 * config()->integer('summaries.transcript.timeout'))
-        + (3 * config()->integer('summaries.model_timeout'));
+        + (3 * ((2 * config()->integer('summaries.model_timeout')) + 10));
 
     expect(config()->integer('summaries.timeout'))->toBeGreaterThan($worstCase);
 });
@@ -613,7 +613,7 @@ test('raising a step budget raises the job budget with it', function (): void {
 
     expect($summaries['model_timeout'])->toBe(1800)
         ->and($summaries['timeout'])->toBeGreaterThan(
-            (2 * $summaries['transcript']['timeout']) + (3 * $summaries['model_timeout']),
+            (2 * $summaries['transcript']['timeout']) + (3 * ((2 * $summaries['model_timeout']) + 10)),
         );
 });
 
@@ -634,7 +634,8 @@ test('raising a step budget carries the queue and the supervisor with it', funct
     $supervisor = configWithEnv('horizon', $override)['defaults']['supervisor-summaries']['timeout'];
     $retryAfter = configWithEnv('queue', $override)['connections']['summaries']['retry_after'];
 
-    expect($summaries['step_timeout'])->toBeGreaterThan(1800)
+    /* Two tries at one prompt and the wait between them; see AgentRequestTest. */
+    expect($summaries['step_timeout'])->toBeGreaterThan((2 * 1800) + 10)
         ->and($supervisor)->toBeGreaterThan($summaries['step_timeout'])
         ->and($retryAfter)->toBeGreaterThan($supervisor)
         /*

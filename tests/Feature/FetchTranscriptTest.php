@@ -256,7 +256,7 @@ test('a yt-dlp that will not answer leaves the transcript unavailable', function
 test('a yt-dlp that is not installed leaves the transcript unavailable', function (): void {
     Log::spy();
 
-    Process::fake(fn () => throw new ProcessStartFailedException(
+    Process::fake(fn (): never => throw new ProcessStartFailedException(
         new Symfony\Component\Process\Process(['test-yt-dlp']),
         'The command could not be found.',
     ));
@@ -291,7 +291,7 @@ test('a caption url does not reach the log when the track cannot be reached', fu
     )));
 
     Http::fake([
-        'www.youtube.com/api/timedtext*' => fn () => throw new ConnectionException(
+        'www.youtube.com/api/timedtext*' => fn (): never => throw new ConnectionException(
             'cURL error 28: Operation timed out for https://www.youtube.com/api/timedtext?signature=s3cr3t-signature',
         ),
     ]);

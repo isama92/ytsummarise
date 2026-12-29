@@ -11,6 +11,10 @@
 #   - `npm-check-updates --target semver` does the same for package.json, raising each
 #     range's floor to the highest release that range already allows.
 #
+# Neither takes a release younger than 3 days, so a bad or hijacked one has time to be
+# pulled first: `policy.cooldown` in composer.json, `min-release-age` in .npmrc and
+# `--cooldown` for npm-check-updates, which does not read .npmrc.
+#
 # Neither of them crosses a major version, and neither does `composer update`, which
 # respects the existing constraints. That is deliberate: a major is a decision, not
 # something a scheduled job should open on a Wednesday morning. Crossing one stays a
@@ -110,8 +114,15 @@ jobs:
       # package-lock.json for anything ncu left within range.
       - name: Update npm dependencies
         run: |
-          npx --yes npm-check-updates -u --target semver --install always
+          npx --yes npm-check-updates -u --target semver --cooldown 3 --install always
           npm update
+
+      # A new Rector or Pint can want rewrites the old one did not, and ci:check only looks.
+      # autofix.yml would apply them, but it does not run on a GITHUB_TOKEN pull request.
+      - name: Apply Rector and Pint
+        run: |
+          composer refactor
+          composer lint
 
       # Running the suite HERE rather than leaving it to the pull request is not
       # belt-and-braces, it is the only check that happens: GitHub refuses to trigger
