@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace App\Console\Commands;
 
+use App\Services\Ai\Agents\CheckStructuredOutput;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
-use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use Throwable;
@@ -223,12 +223,7 @@ class CheckAiProviderCommand extends Command
     private function structured(): bool
     {
         try {
-            $response = agent(
-                instructions: 'Answer using the schema you were given.',
-                schema: fn (JsonSchema $schema): array => [
-                    'ok' => $schema->boolean()->description('Always true.')->required(),
-                ],
-            )->prompt('Set ok to true.');
+            $response = (new CheckStructuredOutput)->prompt('Set ok to true.');
         } catch (Throwable $exception) {
             $this->components->error('Structured output did not work: '.$exception->getMessage());
 

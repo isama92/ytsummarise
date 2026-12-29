@@ -59,11 +59,30 @@ final class SummaryBudget
     private const int TIMEOUT_FLOOR = 60;
 
     /**
-     * How long one prompt gets. Three run for a video that was not in English.
+     * How often the AI SDK may send one prompt, and the longest it waits in between.
+     *
+     * It repeats a prompt once when the provider is rate limited or overloaded and answers with a
+     * Retry-After of ten seconds or less. Each try gets the full model timeout, there is no setting
+     * for it, and a budget that ignores it has the worker kill a second call already being paid for.
+     */
+    private const int PROMPT_TRIES = 2;
+
+    private const int RETRY_WAIT = 10;
+
+    /**
+     * How long one try at a prompt gets. Three prompts run for a video that was not in English.
      */
     public static function modelSeconds(mixed $model): int
     {
         return max(self::MODEL_FLOOR, (int) ($model ?? self::MODEL_DEFAULT));
+    }
+
+    /**
+     * The longest one prompt can take, with the SDK's own retry included.
+     */
+    public static function promptSeconds(mixed $model): int
+    {
+        return (self::PROMPT_TRIES * self::modelSeconds($model)) + self::RETRY_WAIT;
     }
 
     /**
@@ -82,15 +101,15 @@ final class SummaryBudget
      * seconds() below, but nothing measures a single job against it any more.
      *
      * The worst step is whichever is larger of a pair of transcript calls - asking yt-dlp, then
-     * fetching the track it names, which happen in one step - and one model pass, which is what
-     * each of the three summarising steps costs. The minute on the end covers the reads and
+     * fetching the track it names, which happen in one step - and one prompt, retry included,
+     * which is what each of the three summarising steps costs. The minute on the end covers the reads and
      * writes around whichever it turns out to be.
      */
     public static function stepSeconds(mixed $model, mixed $transcript): int
     {
         return max(
             2 * self::transcriptSeconds($transcript),
-            self::modelSeconds($model),
+            self::promptSeconds($model),
         ) + 60;
     }
 
@@ -109,7 +128,7 @@ final class SummaryBudget
     public static function seconds(mixed $model, mixed $transcript, mixed $timeout): int
     {
         $steps = (2 * self::transcriptSeconds($transcript))
-            + (3 * self::modelSeconds($model))
+            + (3 * self::promptSeconds($model))
             + 60;
 
         return max($steps, max(self::TIMEOUT_FLOOR, (int) ($timeout ?? self::TIMEOUT_DEFAULT)));

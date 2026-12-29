@@ -13,7 +13,7 @@ composer install
 npm install
 cp .env.example .env
 php artisan key:generate
-createdb -h 127.0.0.1 -U postgres laravel
+createdb -h 127.0.0.1 -U postgres ytsummarise
 php artisan migrate
 npm run build
 ```
