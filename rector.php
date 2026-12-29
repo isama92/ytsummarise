@@ -4,7 +4,6 @@ use Pest\Rector\Set\PestSetList;
 use Rector\Caching\ValueObject\Storage\FileCacheStorage;
 use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstClassCallableRector;
 use Rector\Config\RectorConfig;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\DeclareStrictTypesRector;
 use RectorLaravel\Rector\ClassMethod\AddGenericReturnTypeToRelationsRector;
 use RectorLaravel\Set\LaravelSetList;
 
@@ -26,7 +25,6 @@ return RectorConfig::configure()
         deadCode: true,
         codeQuality: true,
         typeDeclarations: true,
-        earlyReturn: true,
     )
     ->withSets([
         LaravelSetList::LARAVEL_CONTAINER_STRING_TO_FULLY_QUALIFIED_NAME,
@@ -35,7 +33,6 @@ return RectorConfig::configure()
     ])
     ->withRules([
         AddGenericReturnTypeToRelationsRector::class,
-        DeclareStrictTypesRector::class,
     ])
     /*
      * Turning `fn () => helper()` into `helper(...)` is wrong inside a Pest dataset. Pest

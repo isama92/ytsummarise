@@ -25,6 +25,7 @@ storage/logs/*
 storage/framework/cache/*
 storage/framework/sessions/*
 storage/framework/views/*
+storage/inertia-devtools
 storage/pail
 storage/*.key
 
@@ -51,9 +52,11 @@ pint.json
 .pint.cache
 
 .github
+.ai
 .claude
 .agents
 .junie
+.playwright-mcp
 .mcp.json
 boost.json
 opencode.json
@@ -69,6 +72,9 @@ compose.yml
 .prettierrc
 .prettierignore
 eslint.config.js
+vitest.config.ts
+components.json
+pnpm-workspace.yaml
 .idea
 .vscode
 .zed

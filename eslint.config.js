@@ -1,3 +1,4 @@
+import { fixupPluginRules } from '@eslint/compat';
 import js from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
 import prettier from 'eslint-config-prettier/flat';
@@ -5,6 +6,7 @@ import importPlugin from 'eslint-plugin-import';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
+import { version as reactVersion } from 'react';
 import typescript from 'typescript-eslint';
 
 const controlStatements = [
@@ -44,13 +46,15 @@ export default [
         },
         settings: {
             react: {
-                version: 'detect',
+                // Not 'detect': eslint-plugin-react finds it through an API ESLint 10 removed.
+                version: reactVersion,
             },
         },
     },
     {
         plugins: {
-            import: importPlugin,
+            // import/order still calls an API that ESLint 10 removed; the shim puts it back.
+            import: fixupPluginRules(importPlugin),
         },
         settings: {
             'import/resolver': {

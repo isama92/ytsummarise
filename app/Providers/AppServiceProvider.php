@@ -134,8 +134,7 @@ class AppServiceProvider extends ServiceProvider
      * the name "queue" is what does the swapping. Registering under any other name would
      * leave both running.
      *
-     * Needs the local Redis from the top of compose.yml, as the rest of the application now
-     * does.
+     * Needs the local Redis, as the rest of the application now does; see the README.
      */
     protected function configureDevCommands(): void
     {

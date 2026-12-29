@@ -20,26 +20,8 @@
 #   docker network create database
 #
 # ---------------------------------------------------------------------------------
-# For LOCAL development there is no compose stack at all - run a throwaway Postgres and
-# a throwaway Redis, then `composer dev` against them:
-#
-#   docker run --rm -d --name ytsummarise-db \
-#     -e POSTGRES_USER=ytsummarise \
-#     -e POSTGRES_PASSWORD=secret \
-#     -e POSTGRES_DB=ytsummarise \
-#     -p 127.0.0.1:5432:5432 \
-#     postgres:18-alpine
-#
-#   docker run --rm -d --name ytsummarise-redis \
-#     -p 127.0.0.1:6379:6379 \
-#     redis:8-alpine
-#
-# --rm means the data is discarded when either container stops. Drop it and add a volume
-# if you want the local database to survive a reboot. Redis matters less: losing it locally
-# costs you a signed-in session and anything queued, both a few seconds to redo.
-#
-# Both are needed. Without Redis the application boots and then fails on the first request
-# that touches a session, which is all of them.
+# For LOCAL development there is no compose stack at all: Flock serves the site and runs
+# Postgres and Valkey (its Redis). See "Local development" in the README.
 # ---------------------------------------------------------------------------------
 
 services:

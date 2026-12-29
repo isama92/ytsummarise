@@ -140,7 +140,7 @@ test('an endpoint that refuses the model list fails the check', function (): voi
 });
 
 test('an endpoint that cannot be reached at all fails the check', function (): void {
-    Http::fake(['ai.test/api/models' => fn () => throw new ConnectionException('Could not resolve host')]);
+    Http::fake(['ai.test/api/models' => fn (): never => throw new ConnectionException('Could not resolve host')]);
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('Could not reach the endpoint')
@@ -189,7 +189,7 @@ test('a driver with no model list is skipped rather than failed', function (): v
 test('a model that will not answer fails the check', function (): void {
     fakeModelList();
 
-    AnonymousAgent::fake(fn () => throw new RuntimeException('402 Payment Required'));
+    AnonymousAgent::fake(fn (): never => throw new RuntimeException('402 Payment Required'));
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('The model would not answer: 402 Payment Required')
@@ -216,7 +216,7 @@ test('an endpoint that refuses structured output altogether fails the check', fu
     fakeModelList();
 
     AnonymousAgent::fake(fn (): string => 'ok');
-    StructuredAnonymousAgent::fake(fn () => throw new RuntimeException('response_format is not supported'));
+    StructuredAnonymousAgent::fake(fn (): never => throw new RuntimeException('response_format is not supported'));
 
     $this->artisan('ai:check')
         ->expectsOutputToContain('Structured output did not work: response_format is not supported')

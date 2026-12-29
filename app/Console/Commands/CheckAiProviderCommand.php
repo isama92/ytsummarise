@@ -10,7 +10,6 @@ use Illuminate\Console\Command;
 use Illuminate\Contracts\JsonSchema\JsonSchema;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
-use Laravel\Ai\Responses\StructuredAgentResponse;
 use Throwable;
 
 use function Laravel\Ai\agent;
@@ -235,13 +234,6 @@ class CheckAiProviderCommand extends Command
 
             return false;
         }
-
-        /*
-         * prompt() is typed as returning the base response, since most agents are not
-         * structured. The assert is what tells static analysis that passing a schema guarantees
-         * one that is - the same shape as the dto() assert in LookupVideo.
-         */
-        assert($response instanceof StructuredAgentResponse);
 
         $structured = $response->toArray();
 
